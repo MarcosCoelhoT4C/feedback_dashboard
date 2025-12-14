@@ -148,3 +148,20 @@ export const generateMockData = (): FeedbackItem[] => {
 };
 
 export const mockData = generateMockData();
+
+export interface AgentData {
+  id: string;
+  name: string;
+  avatar: string;
+  npsAverage: number;
+  csatAverage: number;
+  sessions: number;
+}
+
+export const mockAgents: AgentData[] = [
+  { id: "AGT-01", name: "Ana Silva", avatar: "AS", npsAverage: 9.8, csatAverage: 4.9, sessions: 142 },
+  { id: "AGT-02", name: "Carlos Souza", avatar: "CS", npsAverage: 9.5, csatAverage: 4.8, sessions: 128 },
+  { id: "AGT-03", name: "Beatriz Lima", avatar: "BL", npsAverage: 9.2, csatAverage: 4.7, sessions: 156 },
+  { id: "AGT-04", name: "João Pedro", avatar: "JP", npsAverage: 8.9, csatAverage: 4.5, sessions: 110 },
+  { id: "AGT-05", name: "Mariana Costa", avatar: "MC", npsAverage: 8.5, csatAverage: 4.2, sessions: 98 },
+];

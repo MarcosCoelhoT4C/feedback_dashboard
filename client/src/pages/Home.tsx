@@ -1,3 +1,5 @@
+import { AgentRanking } from "@/components/AgentRanking";
+import { AiInsights } from "@/components/AiInsights";
 import { BarChartBPO } from "@/components/BarChartBPO";
 import { DonutChart } from "@/components/DonutChart";
 import { ForecastChart } from "@/components/ForecastChart";
@@ -8,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { mockData } from "@/data/mockData";
 import { addDays, format, subDays } from "date-fns";
-import { AlertTriangle, CheckCircle2, Download, FileText, Filter, Printer, TrendingDown, Users } from "lucide-react";
+import { AlertTriangle, CheckCircle2, Download, FileText, Filter, MonitorPlay, Printer, TrendingDown, Users } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Link } from "wouter";
 
@@ -364,60 +366,69 @@ export default function Home() {
           </div>
         </div>
 
+        {/* Advanced Analytics Section */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div className="lg:col-span-1">
+            <AgentRanking />
+          </div>
+          <div className="lg:col-span-1">
+            <AiInsights />
+          </div>
+          <div className="lg:col-span-1">
+            <div className="glass rounded-2xl p-6 flex flex-col h-full">
+              <h3 className="text-lg font-semibold text-white mb-6 font-display flex items-center gap-2">
+                Alertas Inteligentes
+                {alerts.length > 0 && (
+                  <span className="px-2 py-0.5 rounded-full bg-destructive text-white text-xs animate-pulse">
+                    {alerts.length} Críticos
+                  </span>
+                )}
+              </h3>
+              <div className="space-y-4 flex-1 overflow-y-auto pr-2 custom-scrollbar">
+                {alerts.map((alert) => (
+                  <div key={alert.bpo} className="p-4 rounded-xl bg-destructive/10 border-l-4 border-destructive animate-in slide-in-from-right-5 duration-500">
+                    <div className="flex justify-between items-start mb-1">
+                      <h4 className="text-white font-semibold">{alert.bpo}</h4>
+                      <span className="text-xs font-bold text-destructive bg-destructive/20 px-2 py-1 rounded">
+                        NPS {alert.nps.toFixed(1)}
+                      </span>
+                    </div>
+                    <p className="text-muted-foreground text-sm">
+                      Desempenho crítico detectado. O NPS está negativo neste período. Ação imediata recomendada.
+                    </p>
+                  </div>
+                ))}
+
+                {parseFloat(metrics.current.nps) < 0 && (
+                  <div className="p-4 rounded-xl bg-amber-500/10 border-l-4 border-amber-500">
+                    <h4 className="text-white font-semibold mb-1">NPS Global em Alerta</h4>
+                    <p className="text-muted-foreground text-sm">
+                      A média geral está negativa ({metrics.current.nps}). Considere uma força-tarefa para reverter o quadro.
+                    </p>
+                  </div>
+                )}
+                
+                {alerts.length === 0 && (
+                  <div className="p-4 rounded-xl bg-emerald-500/10 border-l-4 border-emerald-500">
+                    <h4 className="text-white font-semibold mb-1">Operação Estável</h4>
+                    <p className="text-muted-foreground text-sm">
+                      Nenhum BPO crítico detectado no período selecionado. Continue monitorando.
+                    </p>
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        </div>
+
         {/* BPO Performance Section */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div className="grid grid-cols-1 gap-6">
           <BarChartBPO
             title="NPS por BPO (Filtrado)"
             data={bpoPerformanceData}
             dataKey="value"
             unit="%"
           />
-          
-            {/* Insights Panel */}
-          <div className="glass rounded-2xl p-6 flex flex-col h-full">
-            <h3 className="text-lg font-semibold text-white mb-6 font-display flex items-center gap-2">
-              Alertas Inteligentes
-              {alerts.length > 0 && (
-                <span className="px-2 py-0.5 rounded-full bg-destructive text-white text-xs animate-pulse">
-                  {alerts.length} Críticos
-                </span>
-              )}
-            </h3>
-            <div className="space-y-4 flex-1 overflow-y-auto pr-2 custom-scrollbar">
-              {/* Dynamic Alerts based on Critical BPOs */}
-              {alerts.map((alert) => (
-                <div key={alert.bpo} className="p-4 rounded-xl bg-destructive/10 border-l-4 border-destructive animate-in slide-in-from-right-5 duration-500">
-                  <div className="flex justify-between items-start mb-1">
-                    <h4 className="text-white font-semibold">{alert.bpo}</h4>
-                    <span className="text-xs font-bold text-destructive bg-destructive/20 px-2 py-1 rounded">
-                      NPS {alert.nps.toFixed(1)}
-                    </span>
-                  </div>
-                  <p className="text-muted-foreground text-sm">
-                    Desempenho crítico detectado. O NPS está negativo neste período. Ação imediata recomendada.
-                  </p>
-                </div>
-              ))}
-
-              {parseFloat(metrics.current.nps) < 0 && (
-                <div className="p-4 rounded-xl bg-amber-500/10 border-l-4 border-amber-500">
-                  <h4 className="text-white font-semibold mb-1">NPS Global em Alerta</h4>
-                  <p className="text-muted-foreground text-sm">
-                    A média geral está negativa ({metrics.current.nps}). Considere uma força-tarefa para reverter o quadro.
-                  </p>
-                </div>
-              )}
-              
-              {alerts.length === 0 && (
-                <div className="p-4 rounded-xl bg-emerald-500/10 border-l-4 border-emerald-500">
-                  <h4 className="text-white font-semibold mb-1">Operação Estável</h4>
-                  <p className="text-muted-foreground text-sm">
-                    Nenhum BPO crítico detectado no período selecionado. Continue monitorando.
-                  </p>
-                </div>
-              )}
-            </div>
-          </div>
         </div>
       </div>
     </div>
