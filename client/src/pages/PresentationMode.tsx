@@ -3,16 +3,47 @@ import { AiInsights } from "@/components/AiInsights";
 import { ForecastChart } from "@/components/ForecastChart";
 import { MetricCard } from "@/components/MetricCard";
 import { Button } from "@/components/ui/button";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { mockData } from "@/data/mockData";
 import { addDays, format, subDays } from "date-fns";
-import { AlertTriangle, CheckCircle2, Maximize2, Minimize2, TrendingDown, Users } from "lucide-react";
+import { AlertTriangle, CheckCircle2, Maximize2, Minimize2, Palette, TrendingDown, Users } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "wouter";
+
+const THEMES = {
+  default: {
+    name: "Padrão (Operações)",
+    bg: "bg-[#0a0b1e]",
+    accent: "text-primary",
+    gradient: "from-purple-500/5 via-transparent to-blue-500/5"
+  },
+  sales: {
+    name: "Vendas (Comercial)",
+    bg: "bg-[#1a0505]",
+    accent: "text-rose-500",
+    gradient: "from-rose-500/10 via-transparent to-orange-500/10"
+  },
+  support: {
+    name: "Suporte (Técnico)",
+    bg: "bg-[#021210]",
+    accent: "text-emerald-500",
+    gradient: "from-emerald-500/10 via-transparent to-teal-500/10"
+  },
+  retention: {
+    name: "Retenção (CX)",
+    bg: "bg-[#0f0518]",
+    accent: "text-violet-500",
+    gradient: "from-violet-500/10 via-transparent to-fuchsia-500/10"
+  }
+};
 
 export default function PresentationMode() {
   const [currentSlide, setCurrentSlide] = useState(0);
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [currentTheme, setCurrentTheme] = useState<keyof typeof THEMES>("default");
   const totalSlides = 3;
+
+  const theme = THEMES[currentTheme];
 
   // Auto-rotate slides every 15 seconds
   useEffect(() => {
@@ -102,26 +133,41 @@ export default function PresentationMode() {
   }, [filteredData]);
 
   return (
-    <div className="min-h-screen bg-[#0a0b1e] text-white p-8 flex flex-col overflow-hidden relative">
+    <div className={`min-h-screen ${theme.bg} text-white p-8 flex flex-col overflow-hidden relative transition-colors duration-1000`}>
       {/* Background Effects */}
       <div className="fixed inset-0 bg-[url('/grid.svg')] bg-center [mask-image:linear-gradient(180deg,white,rgba(255,255,255,0))]" />
-      <div className="fixed top-0 left-0 w-full h-full bg-gradient-to-br from-purple-500/5 via-transparent to-blue-500/5 pointer-events-none" />
+      <div className={`fixed top-0 left-0 w-full h-full bg-gradient-to-br ${theme.gradient} pointer-events-none transition-all duration-1000`} />
 
       {/* Header */}
       <div className="relative z-10 flex justify-between items-center mb-8">
         <div>
           <h1 className="text-4xl font-bold font-display tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-white to-white/60">
-            Feedback<span className="text-primary">Live</span>
+            Feedback<span className={theme.accent}>Live</span>
           </h1>
-          <p className="text-lg text-muted-foreground mt-1">Monitoramento em Tempo Real • Central de Operações</p>
+          <p className="text-lg text-muted-foreground mt-1">Monitoramento em Tempo Real • {theme.name}</p>
         </div>
         <div className="flex items-center gap-4">
+          
+          <Select value={currentTheme} onValueChange={(v) => setCurrentTheme(v as keyof typeof THEMES)}>
+            <SelectTrigger className="w-[180px] glass border-white/10 text-white">
+              <Palette className="w-4 h-4 mr-2" />
+              <SelectValue placeholder="Tema" />
+            </SelectTrigger>
+            <SelectContent>
+              {Object.entries(THEMES).map(([key, t]) => (
+                <SelectItem key={key} value={key}>{t.name}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+
+          <div className="h-8 w-[1px] bg-white/10 mx-2" />
+
           <div className="flex gap-2">
             {[0, 1, 2].map((i) => (
               <div 
                 key={i} 
                 className={`h-1.5 w-12 rounded-full transition-all duration-500 ${
-                  currentSlide === i ? "bg-primary" : "bg-white/10"
+                  currentSlide === i ? theme.accent.replace('text-', 'bg-') : "bg-white/10"
                 }`} 
               />
             ))}
