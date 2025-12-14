@@ -424,10 +424,11 @@ export default function Home() {
         {/* BPO Performance Section */}
         <div className="grid grid-cols-1 gap-6">
           <BarChartBPO
-            title="NPS por BPO (Filtrado)"
+            title="NPS por BPO (Clique para filtrar)"
             data={bpoPerformanceData}
             dataKey="value"
             unit="%"
+            onBarClick={(bpo) => setSelectedBPO(bpo === selectedBPO ? "all" : bpo)}
           />
         </div>
       </div>

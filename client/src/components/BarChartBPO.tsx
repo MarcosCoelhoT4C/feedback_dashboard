@@ -13,6 +13,7 @@ interface BarChartBPOProps {
   dataKey: string;
   className?: string;
   unit?: string;
+  onBarClick?: (bpoName: string) => void;
 }
 
 export function BarChartBPO({
@@ -21,6 +22,7 @@ export function BarChartBPO({
   dataKey,
   className,
   unit = "",
+  onBarClick,
 }: BarChartBPOProps) {
   // Sort data by value descending
   const sortedData = [...data].sort((a, b) => b.value - a.value);
@@ -68,7 +70,8 @@ export function BarChartBPO({
                 <Cell 
                   key={`cell-${index}`} 
                   fill={entry.color || (entry.value > 50 ? "var(--chart-1)" : entry.value > 0 ? "var(--chart-4)" : "var(--destructive)")}
-                  className="transition-all duration-300 hover:opacity-80"
+                  className={cn("transition-all duration-300 hover:opacity-80", onBarClick && "cursor-pointer hover:brightness-110")}
+                  onClick={() => onBarClick?.(entry.name)}
                 />
               ))}
             </Bar>
