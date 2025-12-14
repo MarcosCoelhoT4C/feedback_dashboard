@@ -155,6 +155,53 @@
   .text-gradient {
     @apply bg-clip-text text-transparent bg-gradient-to-r from-primary via-purple-400 to-pink-500;
   }
+
+  @media print {
+    body {
+      background: white !important;
+      color: black !important;
+    }
+    .glass {
+      background: white !important;
+      border: 1px solid #ddd !important;
+      box-shadow: none !important;
+      color: black !important;
+    }
+    .text-white {
+      color: black !important;
+    }
+    .text-muted-foreground {
+      color: #666 !important;
+    }
+    .bg-background {
+      background: white !important;
+    }
+    /* Hide interactive elements */
+    button, select, .fixed, header .flex-wrap {
+      display: none !important;
+    }
+    /* Show header title only */
+    header {
+      display: block !important;
+      margin-bottom: 20px;
+    }
+    header h1 {
+      color: black !important;
+      font-size: 24px !important;
+    }
+    /* Adjust grid for print */
+    .grid {
+      display: block !important;
+    }
+    .grid > * {
+      margin-bottom: 20px;
+      page-break-inside: avoid;
+    }
+    /* Force charts to be visible (recharts usually handles this well, but background needs fix) */
+    .recharts-responsive-container {
+      height: 300px !important;
+    }
+  }
   button:not(:disabled),
   [role="button"]:not([aria-disabled="true"]),
   [type="button"]:not(:disabled),
