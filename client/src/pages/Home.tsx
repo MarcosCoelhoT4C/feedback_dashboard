@@ -1,10 +1,13 @@
 import { BarChartBPO } from "@/components/BarChartBPO";
 import { DonutChart } from "@/components/DonutChart";
+import { ForecastChart } from "@/components/ForecastChart";
+import { GoalProgress } from "@/components/GoalProgress";
+import { GoalsDialog } from "@/components/GoalsDialog";
 import { MetricCard } from "@/components/MetricCard";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { mockData } from "@/data/mockData";
-import { subDays } from "date-fns";
+import { addDays, format, subDays } from "date-fns";
 import { AlertTriangle, CheckCircle2, Download, FileText, Filter, Printer, TrendingDown, Users } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Link } from "wouter";
@@ -12,6 +15,7 @@ import { Link } from "wouter";
 export default function Home() {
   const [selectedBPO, setSelectedBPO] = useState<string>("all");
   const [selectedPeriod, setSelectedPeriod] = useState<string>("30");
+  const [goals, setGoals] = useState({ nps: 50, csat: 80 });
 
   // Filter Data Logic (Current Period)
   const filteredData = useMemo(() => {
@@ -106,6 +110,62 @@ export default function Home() {
     return criticalBPOs;
   }, [filteredData]);
 
+  // Forecast Data Logic
+  const forecastData = useMemo(() => {
+    // Group by date
+    const dailyStats = filteredData.reduce((acc, item) => {
+      const date = item.date.split('T')[0];
+      if (!acc[date]) acc[date] = { total: 0, npsSum: 0 };
+      acc[date].total++;
+      acc[date].npsSum += item.nps; // Using raw NPS score for simplicity in trend
+      return acc;
+    }, {} as Record<string, { total: number, npsSum: number }>);
+
+    const sortedDates = Object.keys(dailyStats).sort();
+    const historicalData = sortedDates.map(date => ({
+      date,
+      value: parseFloat((dailyStats[date].npsSum / dailyStats[date].total).toFixed(1)),
+      forecast: null as number | null
+    }));
+
+    // Simple Linear Regression for Forecast
+    if (historicalData.length < 2) return historicalData;
+
+    const n = historicalData.length;
+    const x = historicalData.map((_, i) => i);
+    const y = historicalData.map(d => d.value);
+
+    const sumX = x.reduce((a, b) => a + b, 0);
+    const sumY = y.reduce((a, b) => a + b, 0);
+    const sumXY = x.reduce((a, b, i) => a + b * y[i], 0);
+    const sumXX = x.reduce((a, b) => a + b * b, 0);
+
+    const slope = (n * sumXY - sumX * sumY) / (n * sumXX - sumX * sumX);
+    const intercept = (sumY - slope * sumX) / n;
+
+    // Generate next 7 days forecast
+    const lastDate = new Date(sortedDates[sortedDates.length - 1]);
+    const forecastPoints = Array.from({ length: 7 }, (_, i) => {
+      const nextDate = addDays(lastDate, i + 1);
+      const nextX = n + i;
+      const predictedValue = Math.min(Math.max(slope * nextX + intercept, 0), 10); // Clamp between 0-10
+      
+      return {
+        date: format(nextDate, 'yyyy-MM-dd'),
+        value: null,
+        forecast: parseFloat(predictedValue.toFixed(1))
+      };
+    });
+
+    // Connect the last real point to the first forecast point for visual continuity
+    const lastRealPoint = historicalData[historicalData.length - 1];
+    if (lastRealPoint) {
+      lastRealPoint.forecast = lastRealPoint.value;
+    }
+
+    return [...historicalData, ...forecastPoints];
+  }, [filteredData]);
+
   // Prepare Chart Data
   const npsChartData = useMemo(() => [
     { name: "Promotores", value: filteredData.filter(d => d.npsStatus === "Promotor").length, color: "var(--chart-1)" },
@@ -194,6 +254,8 @@ export default function Home() {
 
             <div className="h-8 w-[1px] bg-white/10 mx-2 hidden md:block" />
 
+            <GoalsDialog currentGoals={goals} onSave={setGoals} />
+
             <div className="flex items-center gap-2 glass px-3 py-1 rounded-lg">
               <Filter className="w-4 h-4 text-muted-foreground" />
               
@@ -267,19 +329,39 @@ export default function Home() {
         </div>
 
         {/* Main Charts Section */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <DonutChart
-            title="Distribuição NPS (P3)"
-            data={npsChartData}
-            totalValue={String(metrics.current.nps)}
-            totalLabel="NPS Score"
-          />
-          <DonutChart
-            title="Distribuição CSAT (P3)"
-            data={csatChartData}
-            totalValue={`${metrics.current.csat}%`}
-            totalLabel="Satisfeitos"
-          />
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div className="lg:col-span-2">
+            <ForecastChart 
+              title="Tendência e Previsão de NPS (IA)" 
+              data={forecastData} 
+            />
+          </div>
+          <div className="flex flex-col gap-6">
+            <div className="glass p-6 rounded-2xl flex-1 flex flex-col justify-center">
+              <h3 className="text-lg font-semibold text-white mb-4 font-display">Metas Operacionais</h3>
+              <div className="space-y-6">
+                <GoalProgress 
+                  title="Meta de NPS" 
+                  current={parseFloat(metrics.current.nps)} 
+                  target={goals.nps} 
+                />
+                <GoalProgress 
+                  title="Meta de CSAT" 
+                  current={parseFloat(metrics.current.csat)} 
+                  target={goals.csat} 
+                  unit="%"
+                />
+              </div>
+            </div>
+            <div className="glass p-6 rounded-2xl flex-1">
+               <DonutChart
+                title="Distribuição NPS"
+                data={npsChartData}
+                totalValue={String(metrics.current.nps)}
+                totalLabel="NPS Score"
+              />
+            </div>
+          </div>
         </div>
 
         {/* BPO Performance Section */}
