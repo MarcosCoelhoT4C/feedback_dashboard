@@ -13,10 +13,11 @@ export default function Home() {
   const [selectedBPO, setSelectedBPO] = useState<string>("all");
   const [selectedPeriod, setSelectedPeriod] = useState<string>("30");
 
-  // Filter Data Logic
+  // Filter Data Logic (Current Period)
   const filteredData = useMemo(() => {
     const now = new Date();
-    const cutoffDate = subDays(now, parseInt(selectedPeriod));
+    const days = parseInt(selectedPeriod);
+    const cutoffDate = subDays(now, days);
     
     return mockData.filter(item => {
       const itemDate = new Date(item.date);
@@ -26,27 +27,83 @@ export default function Home() {
     });
   }, [selectedBPO, selectedPeriod]);
 
-  // Calculate Metrics based on filtered data
-  const metrics = useMemo(() => {
-    const total = filteredData.length;
+  // Filter Data Logic (Previous Period for Comparison)
+  const previousData = useMemo(() => {
+    const now = new Date();
+    const days = parseInt(selectedPeriod);
+    const currentCutoff = subDays(now, days);
+    const previousCutoff = subDays(currentCutoff, days);
+    
+    return mockData.filter(item => {
+      const itemDate = new Date(item.date);
+      const matchesBPO = selectedBPO === "all" || item.bpo === selectedBPO;
+      const matchesDate = itemDate >= previousCutoff && itemDate < currentCutoff;
+      return matchesBPO && matchesDate;
+    });
+  }, [selectedBPO, selectedPeriod]);
+
+  // Helper to calculate metrics for a dataset
+  const calculateMetrics = (data: typeof mockData) => {
+    const total = data.length;
     if (total === 0) return { nps: 0, csat: 0, volatility: 0, total: 0 };
 
-    const promoters = filteredData.filter(d => d.npsStatus === "Promotor").length;
-    const detractors = filteredData.filter(d => d.npsStatus === "Detrator").length;
+    const promoters = data.filter(d => d.npsStatus === "Promotor").length;
+    const detractors = data.filter(d => d.npsStatus === "Detrator").length;
     const nps = ((promoters - detractors) / total) * 100;
 
-    const satisfied = filteredData.filter(d => d.csatStatus === "Satisfeito").length;
+    const satisfied = data.filter(d => d.csatStatus === "Satisfeito").length;
     const csat = (satisfied / total) * 100;
 
-    // Mock volatility calculation (just for demo based on filtered subset)
-    const volatility = (filteredData.filter(d => d.npsStatus !== "Neutro").length / total) * 30; 
+    const volatility = (data.filter(d => d.npsStatus !== "Neutro").length / total) * 30; 
 
     return {
-      nps: nps.toFixed(1),
-      csat: csat.toFixed(1),
-      volatility: volatility.toFixed(1),
+      nps,
+      csat,
+      volatility,
       total
     };
+  };
+
+  // Calculate Current and Previous Metrics
+  const metrics = useMemo(() => {
+    const current = calculateMetrics(filteredData);
+    const previous = calculateMetrics(previousData);
+
+    return {
+      current: {
+        nps: current.nps.toFixed(1),
+        csat: current.csat.toFixed(1),
+        volatility: current.volatility.toFixed(1),
+        total: current.total
+      },
+      trends: {
+        nps: (current.nps - previous.nps).toFixed(1),
+        csat: (current.csat - previous.csat).toFixed(1),
+        volatility: (current.volatility - previous.volatility).toFixed(1),
+        total: (((current.total - previous.total) / (previous.total || 1)) * 100).toFixed(1)
+      }
+    };
+  }, [filteredData, previousData]);
+
+  // Smart Alerts Logic
+  const alerts = useMemo(() => {
+    const bpoStats = filteredData.reduce((acc, item) => {
+      if (!acc[item.bpo]) acc[item.bpo] = { total: 0, npsScore: 0, promoters: 0, detractors: 0 };
+      acc[item.bpo].total++;
+      if (item.npsStatus === "Promotor") acc[item.bpo].promoters++;
+      if (item.npsStatus === "Detrator") acc[item.bpo].detractors++;
+      return acc;
+    }, {} as Record<string, { total: number, npsScore: number, promoters: number, detractors: number }>);
+
+    const criticalBPOs = Object.entries(bpoStats)
+      .map(([bpo, stats]) => {
+        const nps = ((stats.promoters - stats.detractors) / stats.total) * 100;
+        return { bpo, nps };
+      })
+      .filter(item => item.nps < 0) // Critical threshold: NPS < 0
+      .sort((a, b) => a.nps - b.nps);
+
+    return criticalBPOs;
   }, [filteredData]);
 
   // Prepare Chart Data
@@ -177,33 +234,33 @@ export default function Home() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
           <MetricCard
             title="NPS Global"
-            value={`${metrics.nps}%`}
-            trend={-5.2} // Static trend for demo
-            trendLabel="vs mês anterior"
+            value={`${metrics.current.nps}%`}
+            trend={parseFloat(metrics.trends.nps)}
+            trendLabel="vs período anterior"
             icon={<TrendingDown className="w-5 h-5" />}
-            status={parseFloat(metrics.nps) > 50 ? "success" : parseFloat(metrics.nps) > 0 ? "warning" : "danger"}
+            status={parseFloat(metrics.current.nps) > 50 ? "success" : parseFloat(metrics.current.nps) > 0 ? "warning" : "danger"}
           />
           <MetricCard
             title="CSAT Global"
-            value={`${metrics.csat}%`}
-            trend={2.1}
-            trendLabel="vs mês anterior"
+            value={`${metrics.current.csat}%`}
+            trend={parseFloat(metrics.trends.csat)}
+            trendLabel="vs período anterior"
             icon={<CheckCircle2 className="w-5 h-5" />}
-            status={parseFloat(metrics.csat) > 70 ? "success" : "warning"}
+            status={parseFloat(metrics.current.csat) > 70 ? "success" : "warning"}
           />
           <MetricCard
             title="Volatilidade"
-            value={`${metrics.volatility}%`}
-            trend={12.5}
-            trendLabel="mudança de sentimento"
+            value={`${metrics.current.volatility}%`}
+            trend={parseFloat(metrics.trends.volatility)}
+            trendLabel="vs período anterior"
             icon={<AlertTriangle className="w-5 h-5" />}
             status="danger"
           />
           <MetricCard
             title="Total Sessões"
-            value={String(metrics.total)}
-            trend={8.4}
-            trendLabel="novos feedbacks"
+            value={String(metrics.current.total)}
+            trend={parseFloat(metrics.trends.total)}
+            trendLabel="vs período anterior"
             icon={<Users className="w-5 h-5" />}
             status="neutral"
           />
@@ -214,13 +271,13 @@ export default function Home() {
           <DonutChart
             title="Distribuição NPS (P3)"
             data={npsChartData}
-            totalValue={String(metrics.nps)}
+            totalValue={String(metrics.current.nps)}
             totalLabel="NPS Score"
           />
           <DonutChart
             title="Distribuição CSAT (P3)"
             data={csatChartData}
-            totalValue={`${metrics.csat}%`}
+            totalValue={`${metrics.current.csat}%`}
             totalLabel="Satisfeitos"
           />
         </div>
@@ -234,34 +291,49 @@ export default function Home() {
             unit="%"
           />
           
-          {/* Insights Panel */}
+            {/* Insights Panel */}
           <div className="glass rounded-2xl p-6 flex flex-col h-full">
-            <h3 className="text-lg font-semibold text-white mb-6 font-display">
-              Insights Automáticos
+            <h3 className="text-lg font-semibold text-white mb-6 font-display flex items-center gap-2">
+              Alertas Inteligentes
+              {alerts.length > 0 && (
+                <span className="px-2 py-0.5 rounded-full bg-destructive text-white text-xs animate-pulse">
+                  {alerts.length} Críticos
+                </span>
+              )}
             </h3>
             <div className="space-y-4 flex-1 overflow-y-auto pr-2 custom-scrollbar">
-              {parseFloat(metrics.nps) < 0 && (
-                <div className="p-4 rounded-xl bg-destructive/10 border-l-4 border-destructive">
-                  <h4 className="text-white font-semibold mb-1">NPS Negativo Detectado</h4>
+              {/* Dynamic Alerts based on Critical BPOs */}
+              {alerts.map((alert) => (
+                <div key={alert.bpo} className="p-4 rounded-xl bg-destructive/10 border-l-4 border-destructive animate-in slide-in-from-right-5 duration-500">
+                  <div className="flex justify-between items-start mb-1">
+                    <h4 className="text-white font-semibold">{alert.bpo}</h4>
+                    <span className="text-xs font-bold text-destructive bg-destructive/20 px-2 py-1 rounded">
+                      NPS {alert.nps.toFixed(1)}
+                    </span>
+                  </div>
                   <p className="text-muted-foreground text-sm">
-                    O NPS atual está na zona crítica. Verifique os comentários de detratores em "Vendas B2B2C" e "Credenciamento".
+                    Desempenho crítico detectado. O NPS está negativo neste período. Ação imediata recomendada.
+                  </p>
+                </div>
+              ))}
+
+              {parseFloat(metrics.current.nps) < 0 && (
+                <div className="p-4 rounded-xl bg-amber-500/10 border-l-4 border-amber-500">
+                  <h4 className="text-white font-semibold mb-1">NPS Global em Alerta</h4>
+                  <p className="text-muted-foreground text-sm">
+                    A média geral está negativa ({metrics.current.nps}). Considere uma força-tarefa para reverter o quadro.
                   </p>
                 </div>
               )}
               
-              <div className="p-4 rounded-xl bg-amber-500/10 border-l-4 border-amber-500">
-                <h4 className="text-white font-semibold mb-1">Volatilidade Alta</h4>
-                <p className="text-muted-foreground text-sm">
-                  {metrics.volatility}% dos clientes mudaram de opinião recentemente. Foque em ações de retenção pós-atendimento.
-                </p>
-              </div>
-
-              <div className="p-4 rounded-xl bg-emerald-500/10 border-l-4 border-emerald-500">
-                <h4 className="text-white font-semibold mb-1">Destaque Positivo</h4>
-                <p className="text-muted-foreground text-sm">
-                  Suporte Técnico mantém consistência acima de 50% de NPS. Replique o playbook para outras áreas.
-                </p>
-              </div>
+              {alerts.length === 0 && (
+                <div className="p-4 rounded-xl bg-emerald-500/10 border-l-4 border-emerald-500">
+                  <h4 className="text-white font-semibold mb-1">Operação Estável</h4>
+                  <p className="text-muted-foreground text-sm">
+                    Nenhum BPO crítico detectado no período selecionado. Continue monitorando.
+                  </p>
+                </div>
+              )}
             </div>
           </div>
         </div>
