@@ -342,11 +342,13 @@ export default function Home() {
         {/* Main Charts Section */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <div className="lg:col-span-2 space-y-6">
-            <ForecastChart 
-              title="Tendência e Previsão de NPS (IA)" 
-              data={forecastData} 
-            />
-            <HeatmapChart data={heatmapData} className="h-[400px]" />
+            <div className="h-[300px]">
+              <ForecastChart 
+                title="Tendência e Previsão de NPS (IA)" 
+                data={forecastData} 
+              />
+            </div>
+            <HeatmapChart data={heatmapData} className="h-[300px]" />
           </div>
           <div className="flex flex-col gap-6">
             <div className="glass p-6 rounded-2xl flex-1 flex flex-col justify-center">
