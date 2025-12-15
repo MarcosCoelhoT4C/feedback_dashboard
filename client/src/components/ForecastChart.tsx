@@ -50,7 +50,7 @@ export function ForecastChart({ data, title }: ForecastChartProps) {
               fontSize={12} 
               tickLine={false} 
               axisLine={false}
-              domain={[0, 100]}
+              domain={[0, 10]}
             />
             <Tooltip
               contentStyle={{ backgroundColor: "rgba(0,0,0,0.8)", border: "1px solid rgba(255,255,255,0.1)", borderRadius: "8px" }}
@@ -65,6 +65,7 @@ export function ForecastChart({ data, title }: ForecastChartProps) {
               fillOpacity={1} 
               fill="url(#colorReal)" 
               name="NPS Real"
+              connectNulls={true}
             />
             <Area 
               type="monotone" 
@@ -75,6 +76,7 @@ export function ForecastChart({ data, title }: ForecastChartProps) {
               fillOpacity={1} 
               fill="url(#colorForecast)" 
               name="Projeção"
+              connectNulls={true}
             />
           </AreaChart>
         </ResponsiveContainer>
