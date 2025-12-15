@@ -31,7 +31,7 @@ export function WhatsAppReport({ nps, csat, volatility, totalSessions }: WhatsAp
 • Vendas B2B2C: NPS Crítico (-100%)
 • Credenciamento: Alta taxa de piora
 
-🔗 Acesse o dashboard completo: https://feedback-dashboard.manus.app
+🔗 Acesse o dashboard completo: ${window.location.origin}
 
 _Enviado automaticamente pelo Feedback Dashboard_`;
   };
