@@ -165,3 +165,49 @@ export const mockAgents: AgentData[] = [
   { id: "AGT-04", name: "João Pedro", avatar: "JP", npsAverage: 8.9, csatAverage: 4.5, sessions: 110 },
   { id: "AGT-05", name: "Mariana Costa", avatar: "MC", npsAverage: 8.5, csatAverage: 4.2, sessions: 98 },
 ];
+
+export const agentRankingData = [
+  { id: 1, name: "Ana Silva", avatar: "https://i.pravatar.cc/150?u=1", nps: 78, csat: 92, tickets: 145, trend: "up" },
+  { id: 2, name: "Carlos Santos", avatar: "https://i.pravatar.cc/150?u=2", nps: 72, csat: 88, tickets: 132, trend: "up" },
+  { id: 3, name: "Mariana Costa", avatar: "https://i.pravatar.cc/150?u=3", nps: 65, csat: 85, tickets: 156, trend: "down" },
+  { id: 4, name: "Pedro Oliveira", avatar: "https://i.pravatar.cc/150?u=4", nps: 82, csat: 95, tickets: 110, trend: "up" },
+  { id: 5, name: "Julia Lima", avatar: "https://i.pravatar.cc/150?u=5", nps: 58, csat: 75, tickets: 98, trend: "down" },
+];
+
+// Heatmap data: Dissatisfaction volume by DDD and Hour (08:00 - 20:00)
+export const heatmapData = [
+  // DDD 11 (SP) - High volume, peaks at lunch and late afternoon
+  { ddd: "11", hour: 8, value: 12 }, { ddd: "11", hour: 9, value: 15 }, { ddd: "11", hour: 10, value: 25 },
+  { ddd: "11", hour: 11, value: 45 }, { ddd: "11", hour: 12, value: 68 }, { ddd: "11", hour: 13, value: 55 },
+  { ddd: "11", hour: 14, value: 40 }, { ddd: "11", hour: 15, value: 35 }, { ddd: "11", hour: 16, value: 42 },
+  { ddd: "11", hour: 17, value: 75 }, { ddd: "11", hour: 18, value: 82 }, { ddd: "11", hour: 19, value: 50 },
+  { ddd: "11", hour: 20, value: 20 },
+
+  // DDD 21 (RJ) - Peaks in the morning
+  { ddd: "21", hour: 8, value: 25 }, { ddd: "21", hour: 9, value: 48 }, { ddd: "21", hour: 10, value: 52 },
+  { ddd: "21", hour: 11, value: 35 }, { ddd: "21", hour: 12, value: 30 }, { ddd: "21", hour: 13, value: 25 },
+  { ddd: "21", hour: 14, value: 20 }, { ddd: "21", hour: 15, value: 18 }, { ddd: "21", hour: 16, value: 22 },
+  { ddd: "21", hour: 17, value: 35 }, { ddd: "21", hour: 18, value: 40 }, { ddd: "21", hour: 19, value: 28 },
+  { ddd: "21", hour: 20, value: 15 },
+
+  // DDD 31 (MG) - Consistent throughout the day
+  { ddd: "31", hour: 8, value: 10 }, { ddd: "31", hour: 9, value: 12 }, { ddd: "31", hour: 10, value: 15 },
+  { ddd: "31", hour: 11, value: 18 }, { ddd: "31", hour: 12, value: 20 }, { ddd: "31", hour: 13, value: 18 },
+  { ddd: "31", hour: 14, value: 15 }, { ddd: "31", hour: 15, value: 14 }, { ddd: "31", hour: 16, value: 16 },
+  { ddd: "31", hour: 17, value: 22 }, { ddd: "31", hour: 18, value: 25 }, { ddd: "31", hour: 19, value: 15 },
+  { ddd: "31", hour: 20, value: 10 },
+
+  // DDD 41 (PR) - Low volume
+  { ddd: "41", hour: 8, value: 5 }, { ddd: "41", hour: 9, value: 8 }, { ddd: "41", hour: 10, value: 10 },
+  { ddd: "41", hour: 11, value: 12 }, { ddd: "41", hour: 12, value: 15 }, { ddd: "41", hour: 13, value: 12 },
+  { ddd: "41", hour: 14, value: 8 }, { ddd: "41", hour: 15, value: 6 }, { ddd: "41", hour: 16, value: 8 },
+  { ddd: "41", hour: 17, value: 12 }, { ddd: "41", hour: 18, value: 14 }, { ddd: "41", hour: 19, value: 8 },
+  { ddd: "41", hour: 20, value: 5 },
+  
+  // DDD 51 (RS) - Peaks at night
+  { ddd: "51", hour: 8, value: 8 }, { ddd: "51", hour: 9, value: 10 }, { ddd: "51", hour: 10, value: 12 },
+  { ddd: "51", hour: 11, value: 15 }, { ddd: "51", hour: 12, value: 18 }, { ddd: "51", hour: 13, value: 15 },
+  { ddd: "51", hour: 14, value: 12 }, { ddd: "51", hour: 15, value: 10 }, { ddd: "51", hour: 16, value: 15 },
+  { ddd: "51", hour: 17, value: 25 }, { ddd: "51", hour: 18, value: 35 }, { ddd: "51", hour: 19, value: 45 },
+  { ddd: "51", hour: 20, value: 30 },
+];

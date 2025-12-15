@@ -5,10 +5,12 @@ import { DonutChart } from "@/components/DonutChart";
 import { ForecastChart } from "@/components/ForecastChart";
 import { GoalProgress } from "@/components/GoalProgress";
 import { GoalsDialog } from "@/components/GoalsDialog";
+import { HeatmapChart } from "@/components/HeatmapChart";
 import { MetricCard } from "@/components/MetricCard";
+import { WhatsAppReport } from "@/components/WhatsAppReport";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { mockData } from "@/data/mockData";
+import { heatmapData, mockData } from "@/data/mockData";
 import { addDays, format, subDays } from "date-fns";
 import { AlertTriangle, CheckCircle2, Download, FileText, Filter, MonitorPlay, Printer, TrendingDown, Users } from "lucide-react";
 import { useMemo, useState } from "react";
@@ -254,6 +256,13 @@ export default function Home() {
               PDF
             </Button>
 
+            <WhatsAppReport 
+              nps={parseFloat(metrics.current.nps)} 
+              csat={parseFloat(metrics.current.csat)} 
+              volatility={parseFloat(metrics.current.volatility)} 
+              totalSessions={metrics.current.total} 
+            />
+
             <div className="h-8 w-[1px] bg-white/10 mx-2 hidden md:block" />
 
             <GoalsDialog currentGoals={goals} onSave={setGoals} />
@@ -332,11 +341,12 @@ export default function Home() {
 
         {/* Main Charts Section */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <div className="lg:col-span-2">
+          <div className="lg:col-span-2 space-y-6">
             <ForecastChart 
               title="Tendência e Previsão de NPS (IA)" 
               data={forecastData} 
             />
+            <HeatmapChart data={heatmapData} className="h-[400px]" />
           </div>
           <div className="flex flex-col gap-6">
             <div className="glass p-6 rounded-2xl flex-1 flex flex-col justify-center">
