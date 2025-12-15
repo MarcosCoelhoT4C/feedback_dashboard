@@ -304,53 +304,71 @@ export default function Home() {
         </header>
 
         {/* Key Metrics Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-          <MetricCard
-            title="NPS Global"
+        <div className="flex overflow-x-auto snap-x snap-mandatory gap-4 pb-4 md:grid md:grid-cols-2 lg:grid-cols-4 lg:gap-6 lg:overflow-visible lg:pb-0 scrollbar-hide">
+          <div className="min-w-[85vw] md:min-w-0 snap-center">
+            <MetricCard
+              title="NPS Global"
             value={`${metrics.current.nps}%`}
             trend={parseFloat(metrics.trends.nps)}
             trendLabel="vs período anterior"
             icon={<TrendingDown className="w-5 h-5" />}
-            status={parseFloat(metrics.current.nps) > 50 ? "success" : parseFloat(metrics.current.nps) > 0 ? "warning" : "danger"}
-          />
-          <MetricCard
-            title="CSAT Global"
+              status={parseFloat(metrics.current.nps) > 50 ? "success" : parseFloat(metrics.current.nps) > 0 ? "warning" : "danger"}
+            />
+          </div>
+          <div className="min-w-[85vw] md:min-w-0 snap-center">
+            <MetricCard
+              title="CSAT Global"
             value={`${metrics.current.csat}%`}
             trend={parseFloat(metrics.trends.csat)}
             trendLabel="vs período anterior"
             icon={<CheckCircle2 className="w-5 h-5" />}
-            status={parseFloat(metrics.current.csat) > 70 ? "success" : "warning"}
-          />
-          <MetricCard
-            title="Volatilidade"
+              status={parseFloat(metrics.current.csat) > 70 ? "success" : "warning"}
+            />
+          </div>
+          <div className="min-w-[85vw] md:min-w-0 snap-center">
+            <MetricCard
+              title="Volatilidade"
             value={`${metrics.current.volatility}%`}
             trend={parseFloat(metrics.trends.volatility)}
             trendLabel="vs período anterior"
             icon={<AlertTriangle className="w-5 h-5" />}
-            status="danger"
-          />
-          <MetricCard
-            title="Total Sessões"
+              status="danger"
+            />
+          </div>
+          <div className="min-w-[85vw] md:min-w-0 snap-center">
+            <MetricCard
+              title="Total Sessões"
             value={String(metrics.current.total)}
             trend={parseFloat(metrics.trends.total)}
             trendLabel="vs período anterior"
             icon={<Users className="w-5 h-5" />}
             status="neutral"
-          />
+            />
+          </div>
         </div>
 
         {/* Main Charts Section */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <div className="lg:col-span-2 space-y-6">
-            <div className="h-[300px]">
-              <ForecastChart 
-                title="Tendência e Previsão de NPS (IA)" 
-                data={forecastData} 
-              />
+        <div className="flex overflow-x-auto snap-x snap-mandatory gap-4 pb-4 lg:grid lg:grid-cols-3 lg:gap-6 lg:overflow-visible lg:pb-0 lg:auto-rows-min scrollbar-hide">
+          {/* Column 1: Forecast & Heatmap (Stacked on Desktop, Slides on Mobile) */}
+          <div className="contents lg:flex lg:flex-col lg:col-span-2 lg:gap-6">
+            {/* Slide 1: Forecast */}
+            <div className="min-w-[90vw] snap-center lg:min-w-0">
+              <div className="h-[300px]">
+                <ForecastChart 
+                  title="Tendência e Previsão de NPS (IA)" 
+                  data={forecastData} 
+                />
+              </div>
             </div>
-            <HeatmapChart data={heatmapData} className="h-[300px]" />
+
+            {/* Slide 2: Heatmap */}
+            <div className="min-w-[90vw] snap-center lg:min-w-0">
+              <HeatmapChart data={heatmapData} className="h-[300px]" />
+            </div>
           </div>
-          <div className="flex flex-col gap-6">
+
+          {/* Slide 3: Side Panel (Goals + Donut) */}
+          <div className="min-w-[90vw] snap-center lg:col-span-1 lg:min-w-0 flex flex-col gap-6">
             <div className="glass p-6 rounded-2xl flex-1 flex flex-col justify-center">
               <h3 className="text-lg font-semibold text-white mb-4 font-display">Metas Operacionais</h3>
               <div className="space-y-6">
